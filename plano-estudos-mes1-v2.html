@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADS Estudos">
+<meta name="theme-color" content="#0a0e1a">
+<title>ADS Estudos — Mês 1</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #161d2e;
+    --border: #1e2d45;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --weekend: #1a1030;
+    --holiday: #1a1a10;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    margin-bottom: 48px;
+    border-left: 4px solid var(--accent);
+    padding-left: 24px;
+  }
+
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--border); }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* PROGRESS TRACKER */
+  .tracker-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 40px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .stat-card.en .stat-number { color: var(--accent); }
+  .stat-card.prog .stat-number { color: var(--accent2); }
+  .stat-card.total .stat-number { color: var(--accent3); }
+
+  /* MEGA PROGRESS BAR */
+  .mega-progress {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  .mega-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .mega-title span {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .mega-pct {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .mega-bar-bg {
+    height: 16px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .mega-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .mega-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* DAYS GRID */
+  .days-grid-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .day-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    position: relative;
+  }
+
+  .day-chip:hover { border-color: var(--accent); transform: scale(1.05); }
+
+  .day-chip.done {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--accent);
+  }
+
+  .day-chip.done .chip-num { color: var(--accent); }
+  .day-chip.done::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  .day-chip.rest-day {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .day-chip.rest-day:hover { transform: none; }
+
+  .chip-num {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .chip-day {
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+
+  .chip-month {
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* STREAK */
+  .streak-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .streak-fire {
+    font-size: 48px;
+    line-height: 1;
+  }
+
+  .streak-info { flex: 1; }
+
+  .streak-num {
+    font-size: 36px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    color: var(--warn);
+    line-height: 1;
+  }
+
+  .streak-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .reset-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+  /* CELEBRATION */
+  .celebration {
+    display: none;
+    text-align: center;
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(0,229,255,0.1));
+    border: 1px solid var(--accent2);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    animation: pulse 2s infinite;
+  }
+
+  .celebration.show { display: block; }
+
+  @keyframes pulse {
+    0%, 100% { border-color: var(--accent2); }
+    50% { border-color: var(--accent); }
+  }
+
+  .celebration h2 { font-size: 28px; margin-bottom: 8px; }
+  .celebration p { color: var(--muted); font-family: 'Space Mono', monospace; font-size: 13px; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 40px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* WEEK HEADER */
+  .week-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .week-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* DAY CARD */
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 20px;
+    align-items: start;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .day-card:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .day-card.weekend {
+    background: var(--weekend);
+    border-color: #2a1d50;
+  }
+
+  .day-card.holiday {
+    background: var(--holiday);
+    border-color: #2a2510;
+  }
+
+  .day-card.rest {
+    opacity: 0.5;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-meta {
+    text-align: right;
+  }
+
+  .day-number {
+    font-size: 32px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .day-name {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .day-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .badge-weekend { background: #3b1fa8; color: #c4b5fd; }
+  .badge-holiday { background: #78350f; color: #fcd34d; }
+  .badge-start { background: #065f46; color: #6ee7b7; }
+
+  /* TASKS */
+  .tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .task-en { background: rgba(0,229,255,0.07); border-left: 3px solid var(--accent); }
+  .task-prog { background: rgba(124,58,237,0.1); border-left: 3px solid var(--accent2); }
+  .task-fac { background: rgba(16,185,129,0.08); border-left: 3px solid var(--accent3); }
+  .task-proj { background: rgba(245,158,11,0.08); border-left: 3px solid var(--warn); }
+  .task-rest { background: rgba(100,116,139,0.08); border-left: 3px solid var(--muted); }
+
+  .task-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .task-body strong {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+
+  .task-body span {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .time-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--border);
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .rest-msg {
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+    padding: 8px 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    margin-top: 48px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .progress-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 20px;
+  }
+
+  .progress-item {
+    margin-bottom: 16px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    animation: grow 1s ease both;
+  }
+
+  @keyframes grow {
+    from { width: 0%; }
+    to { width: var(--w); }
+  }
+
+  .fill-en { background: var(--accent); width: var(--w); }
+  .fill-prog { background: var(--accent2); width: var(--w); }
+  .fill-fac { background: var(--accent3); width: var(--w); }
+
+  /* TIPS */
+  .tips {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .tip {
+    padding: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .tip strong {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  footer {
+    margin-top: 48px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="label">// Plano de Estudos · Mês 1</div>
+    <h1>ADS <span>2025</span><br>20 Abr → 19 Mai</h1>
+    <div class="subtitle">20h00–21h30 dias de semana · 2-3h fins de semana</div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calendario')">📅 Calendário</button>
+    <button class="tab-btn" onclick="switchTab('progresso')">📊 Progresso</button>
+  </div>
+
+  <!-- TAB: CALENDÁRIO -->
+  <div id="tab-calendario" class="tab-content active">
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:var(--accent)"></div> Inglês (20h–20h30)</div>
+    <div class="legend-item"><div class="dot" style="background:var(--accent2)"></div> Programação — Python</div>
+    <div class="legend-item"><div class="dot" style="background:var(--accent3)"></div> Faculdade Uninter</div>
+    <div class="legend-item"><div class="dot" style="background:var(--warn)"></div> Projeto / Prática</div>
+    <div class="legend-item"><div class="dot" style="background:var(--muted)"></div> Descanso</div>
+  </div>
+
+  <!-- SEMANA 1 -->
+  <div class="week-label">Semana 01 &nbsp;·&nbsp; 20–26 Abr</div>
+
+  <!-- Dia 20 - Segunda -->
+  <div class="day-card">
+    <div class="day-meta">
+      <div class="day-number">20</div>
+      <div class="day-name">SEG</div>
+      <div class="day-badge badge-start">INÍCIO</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body">
+          <strong>Inglês — Acessar curso de Inglês na Univirtus</strong>
+          <span>Fazer as 2 primeiras aulas do curso de Inglês da Uninter</span>
+        </div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body">
+          <strong>Python — Assistir Aula 01 "Python para Zumbis"</strong>
+          <span>youtube.com/@ProfessorMarcioCarvalho · Instalação do Python + VS Code</span>
+        </div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 21 - Terça (FERIADO) -->
+  <div class="day-card holiday">
+    <div class="day-meta">
+      <div class="day-number">21</div>
+      <div class="day-name">TER</div>
+      <div class="day-badge badge-holiday">FERIADO</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body">
+          <strong>Inglês — Uninter: revisar aula anterior + avançar módulo</strong>
+          <span>30min · Aproveite o feriado sem pressão · Plataforma Univirtus</span>
+        </div>
+        <div class="time-tag">manhã</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body">
+          <strong>Python — Aula 02: Variáveis e tipos de dados</strong>
+          <span>Python para Zumbis · Escrever os primeiros códigos no VS Code</span>
+        </div>
+        <div class="time-tag">tarde</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body">
+          <strong>Faculdade — Lógica de Programação e Algoritmos (Aula 1)</strong>
+          <span>Plataforma Univirtus · Assistir + anotar</span>
+        </div>
+        <div class="time-tag">tarde</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 22 - Quarta -->
+  <div class="day-card">
+    <div class="day-meta">
+      <div class="day-number">22</div>
+      <div class="day-name">QUA</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body">
+          <strong>Inglês — Inglês Uninter (próximo módulo) + vocabulário TI</strong>
+          <span>Anote os termos técnicos em inglês que aparecerem na aula</span>
+        </div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body">
+          <strong>Python — Aula 03: Operadores e expressões</strong>
+          <span>Praticar no console: calcular seu IMC com Python</span>
+        </div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 23 - Quinta -->
+  <div class="day-card">
+    <div class="day-meta">
+      <div class="day-number">23</div>
+      <div class="day-name">QUI</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body">
+          <strong>Inglês — Uninter: aula do dia + exercícios da plataforma</strong>
+          <span>Completar os exercícios da aula na Univirtus</span>
+        </div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body">
+          <strong>Faculdade — Lógica de Programação (Aula 2) + Pré-Cálculo (Aula 1)</strong>
+          <span>Univirtus · Foco nas duas matérias mais importantes do início</span>
+        </div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 24 - Sexta -->
+  <div class="day-card">
+    <div class="day-meta">
+      <div class="day-number">24</div>
+      <div class="day-name">SEX</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body">
+          <strong>Inglês — Uninter: aula do dia + leitura técnica</strong>
+          <span>Após a aula, tente ler: "What is Python?" em python.org</span>
+        </div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body">
+          <strong>Python — Aula 04: Input e Output (print, input)</strong>
+          <span>Exercício: programa que pede nome e exibe "Olá, [nome]!"</span>
+        </div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 25 - Sábado -->
+  <div class="day-card weekend">
+    <div class="day-meta">
+      <div class="day-number">25</div>
+      <div class="day-name">SÁB</div>
+      <div class="day-badge badge-weekend">FDS</div>
+    </div>
+    <div class="tasks">
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body">
+          <strong>Python — Revisão das aulas 01–04 + exercícios extras</strong>
+          <span>Site: beecrowd.com.br · Resolver 3 exercícios nível iniciante (categoria 1000)</span>
+        </div>
+        <div class="time-tag">manhã 1h30</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body">
+          <strong>Faculdade — Formação Inicial em EaD + Ciências do Ambiente</strong>
+          <span>Univirtus · Matérias mais leves, bom pro fim de semana</span>
+        </div>
+        <div class="time-tag">tarde 1h</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 26 - Domingo -->
+  <div class="day-card weekend rest">
+    <div class="day-meta">
+      <div class="day-number">26</div>
+      <div class="day-name">DOM</div>
+      <div class="day-badge badge-weekend">FDS</div>
+    </div>
+    <div class="tasks">
+      <div class="rest-msg">🛌 Descanso total — sem culpa. Consistência é uma maratona, não um sprint.</div>
+    </div>
+  </div>
+
+  <!-- SEMANA 2 -->
+  <div class="week-label">Semana 02 &nbsp;·&nbsp; 27 Abr – 03 Mai</div>
+
+  <!-- Dia 27 -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">27</div><div class="day-name">SEG</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: avançar módulo + 5 termos novos</strong><span>Tema da semana: termos de programação · Anote do conteúdo da aula</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 05: Condicionais (if / elif / else)</strong><span>Exercício: programa que classifica nota: Aprovado / Reprovado</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 28 -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">28</div><div class="day-name">TER</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + podcast complementar</strong><span>"6 Minute English" BBC no YouTube (10min) — reforço auditivo</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Lógica de Programação (Aula 3) + Pré-Cálculo (Aula 2)</strong><span>Univirtus</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 29 -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">29</div><div class="day-name">QUA</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + traduzir trecho de documentação</strong><span>Tente traduzir um trecho do tutorial oficial do Python: docs.python.org/pt-br</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 06: Loops (while)</strong><span>Exercício: programa que conta de 1 até 10 e mostra tabuada de um número</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 30 -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">30</div><div class="day-name">QUI</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: revisar módulo da semana + glossário</strong><span>Escreva uma frase em inglês com cada um dos 5 termos técnicos estudados</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Produção Textual (Aula 1) + Relações Étnico-Raciais (Aula 1)</strong><span>Matérias complementares · Univirtus</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 01 Mai -->
+  <div class="day-card holiday">
+    <div class="day-meta"><div class="day-number">01</div><div class="day-name">SEX</div><div class="day-badge badge-holiday">FERIADO</div></div>
+    <div class="tasks">
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 07: Loop for + listas</strong><span>Exercício: programa que mostra todos os itens de uma lista de compras</span></div>
+        <div class="time-tag">manhã</div>
+      </div>
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Duolingo + assistir vídeo em inglês com legenda</strong><span>YouTube: "Python in 100 Seconds" (Fireship) — vídeo de 2min legendado</span></div>
+        <div class="time-tag">tarde</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 02 Sáb -->
+  <div class="day-card weekend">
+    <div class="day-meta"><div class="day-number">02</div><div class="day-name">SÁB</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Revisão semana 2 + 3 exercícios no Beecrowd</strong><span>Foco em exercícios com if/else e loops · Anote o que travou</span></div>
+        <div class="time-tag">manhã 1h30</div>
+      </div>
+      <div class="task task-proj">
+        <div class="task-icon">⚙️</div>
+        <div class="task-body"><strong>GitHub — Criar conta e repositório "estudos-python"</strong><span>Fazer upload dos exercícios feitos até aqui · github.com</span></div>
+        <div class="time-tag">tarde 1h</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dia 03 Dom -->
+  <div class="day-card weekend rest">
+    <div class="day-meta"><div class="day-number">03</div><div class="day-name">DOM</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="rest-msg">🛌 Descanso. Se quiser, revise anotações por 20min, mas sem pressão.</div>
+    </div>
+  </div>
+
+  <!-- SEMANA 3 -->
+  <div class="week-label">Semana 03 &nbsp;·&nbsp; 04–10 Mai</div>
+
+  <!-- 04 Seg -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">04</div><div class="day-name">SEG</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: avançar módulo + 5 termos novos</strong><span>Tema: termos de banco de dados (database, query, table, record, field)</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 08: Funções (def)</strong><span>Exercício: criar função que calcula área de um retângulo</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 Ter -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">05</div><div class="day-name">TER</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + leitura técnica</strong><span>Ler: "What is a function?" em geeksforgeeks.org após a aula</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Lógica de Programação (Aula 4) + Ferramentas de Dev Web (Aula 1)</strong><span>Univirtus · HTML vai aparecer aqui, prestar atenção</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 Qua -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">06</div><div class="day-name">QUA</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + shadowing</strong><span>Assistir "Python Tutorial for Beginners" (Programming with Mosh) por 10min com legenda EN</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 09: Dicionários e Tuplas</strong><span>Exercício: criar dicionário com dados de 3 alunos (nome, nota, situação)</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 Qui -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">07</div><div class="day-name">QUI</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: revisar módulo da semana + glossário</strong><span>Atualize seu glossário pessoal com os termos das aulas Uninter</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Pré-Cálculo (Aula 3) + Lógica (Aula 5)</strong><span>Univirtus · Se tiver tarefa, entregar esta semana</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 Sex -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">08</div><div class="day-name">SEX</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + escrever 3 frases técnicas</strong><span>Ex: "A function receives parameters and returns a value."</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 10: Módulos e import</strong><span>Usar os módulos math e random · Exercício: gerar 5 números aleatórios</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 09 Sáb -->
+  <div class="day-card weekend">
+    <div class="day-meta"><div class="day-number">09</div><div class="day-name">SÁB</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="task task-proj">
+        <div class="task-icon">🛠️</div>
+        <div class="task-body"><strong>PROJETO 1: Calculadora no terminal</strong><span>Criar uma calculadora em Python que aceita 2 números e a operação. Subir no GitHub!</span></div>
+        <div class="time-tag">manhã 2h</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Revisão geral das matérias da semana</strong><span>Rever anotações + ver se tem atividades pendentes no Univirtus</span></div>
+        <div class="time-tag">tarde 1h</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 Dom -->
+  <div class="day-card weekend rest">
+    <div class="day-meta"><div class="day-number">10</div><div class="day-name">DOM</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="rest-msg">🛌 Descanso merecido. Você já tem um projeto no GitHub!</div>
+    </div>
+  </div>
+
+  <!-- SEMANA 4 -->
+  <div class="week-label">Semana 04 &nbsp;·&nbsp; 11–17 Mai</div>
+
+  <!-- 11 Seg -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">11</div><div class="day-name">SEG</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: avançar módulo + 5 termos novos</strong><span>Tema: web (server, client, request, response, API)</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 11: Leitura e escrita de arquivos</strong><span>Exercício: salvar lista de tarefas em .txt e reler</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 Ter -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">12</div><div class="day-name">TER</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + leitura técnica</strong><span>Ler "What is an API?" no site Red Hat (simples e visual)</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Ferramentas Dev Web (Aula 2) + Lógica (Aula 6)</strong><span>Univirtus · Começando HTML/CSS na faculdade</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13 Qua -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">13</div><div class="day-name">QUA</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + vídeo técnico</strong><span>"What is Git and GitHub?" (Fireship, 2min) — tentar entender sem legenda</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 12: Tratamento de erros (try/except)</strong><span>Exercício: calculadora que não quebra quando o usuário digita letra</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14 Qui -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">14</div><div class="day-name">QUI</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: aula do dia + escrever parágrafo em inglês</strong><span>Descreva em inglês o que você aprendeu esta semana (3–5 frases)</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Pré-Cálculo (Aula 4) + Produção Textual (Aula 2)</strong><span>Univirtus</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15 Sex -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">15</div><div class="day-name">SEX</div></div>
+    <div class="tasks">
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Uninter: revisão do módulo + glossário completo</strong><span>Você já deve ter ~30 termos técnicos anotados!</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Aula 13: Introdução à POO (classes e objetos)</strong><span>Criar classe "Aluno" com nome, matrícula e média</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16 Sáb -->
+  <div class="day-card weekend">
+    <div class="day-meta"><div class="day-number">16</div><div class="day-name">SÁB</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="task task-proj">
+        <div class="task-icon">🛠️</div>
+        <div class="task-body"><strong>PROJETO 2: Lista de Tarefas (To-Do) no terminal</strong><span>Adicionar, listar, concluir e salvar tarefas em arquivo .txt. Subir no GitHub!</span></div>
+        <div class="time-tag">manhã 2h</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Revisão geral + verificar tarefas pendentes</strong><span>Univirtus · Verificar fórum, atividades e datas de entrega</span></div>
+        <div class="time-tag">tarde 1h</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17 Dom -->
+  <div class="day-card weekend rest">
+    <div class="day-meta"><div class="day-number">17</div><div class="day-name">DOM</div><div class="day-badge badge-weekend">FDS</div></div>
+    <div class="tasks">
+      <div class="rest-msg">🛌 Descanso. Dois projetos no GitHub em um mês. Isso é real.</div>
+    </div>
+  </div>
+
+  <!-- SEMANA 5 parcial -->
+  <div class="week-label">Semana 05 &nbsp;·&nbsp; 18–19 Mai &nbsp;·&nbsp; Fechamento do Mês 1</div>
+
+  <!-- 18 Seg -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">18</div><div class="day-name">SEG</div></div>
+    <div class="tasks">
+      <div class="task task-prog">
+        <div class="task-icon">🐍</div>
+        <div class="task-body"><strong>Python — Revisão geral do mês 1</strong><span>Rever os exercícios, melhorar os projetos, resolver dúvidas que ficaram</span></div>
+        <div class="time-tag">20h00</div>
+      </div>
+      <div class="task task-en">
+        <div class="task-icon">🇺🇸</div>
+        <div class="task-body"><strong>Inglês — Revisão final do mês no curso Uninter</strong><span>Reler o glossário completo. Meta: 30+ termos técnicos ✓ · Verificar progresso no curso</span></div>
+        <div class="time-tag">21h00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19 Ter -->
+  <div class="day-card">
+    <div class="day-meta"><div class="day-number">19</div><div class="day-name">TER</div></div>
+    <div class="tasks">
+      <div class="task task-proj">
+        <div class="task-icon">🏁</div>
+        <div class="task-body"><strong>Fechamento — Retrospectiva do Mês 1</strong><span>Anote: o que aprendeu, o que foi difícil, o que melhorar no mês 2</span></div>
+        <div class="time-tag">20h30</div>
+      </div>
+      <div class="task task-fac">
+        <div class="task-icon">🎓</div>
+        <div class="task-body"><strong>Faculdade — Verificar todas as pendências do período</strong><span>Univirtus · Garantir que nada ficou pra trás antes do mês 2</span></div>
+        <div class="time-tag">21h00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUMO DO MÊS -->
+  <div class="progress-section">
+    <div class="progress-title">// O que você terá ao fim do mês 1</div>
+
+    <div class="progress-item">
+      <div class="progress-header"><span>🇺🇸 Inglês</span><span>~30 termos técnicos · hábito diário formado</span></div>
+      <div class="bar-bg"><div class="bar-fill fill-en" style="--w:35%"></div></div>
+    </div>
+
+    <div class="progress-item">
+      <div class="progress-header"><span>🐍 Python</span><span>13 aulas · 2 projetos no GitHub · Beecrowd iniciante</span></div>
+      <div class="bar-bg"><div class="bar-fill fill-prog" style="--w:25%"></div></div>
+    </div>
+
+    <div class="progress-item">
+      <div class="progress-header"><span>🎓 Faculdade</span><span>Lógica, Pré-Cálculo, Ferramentas Web, Produção Textual em dia</span></div>
+      <div class="bar-bg"><div class="bar-fill fill-fac" style="--w:20%"></div></div>
+    </div>
+  </div>
+
+  <!-- DICAS -->
+  <div class="tips">
+    <div class="tip">
+      <strong>🐍 Recursos Python</strong>
+      "Python para Zumbis" no YouTube · beecrowd.com.br para exercícios · docs.python.org/pt-br para referência
+    </div>
+    <div class="tip">
+      <strong>🇺🇸 Recursos Inglês</strong>
+      Curso de Inglês Uninter (Univirtus) · "6 Minute English" BBC (podcast) · Fireship no YouTube (tech em inglês)
+    </div>
+    <div class="tip">
+      <strong>⚙️ GitHub agora</strong>
+      Crie sua conta em github.com e faça upload de tudo. Mesmo exercício feio conta. Recrutadores veem o histórico.
+    </div>
+    <div class="tip">
+      <strong>📌 Regra de ouro</strong>
+      30min todo dia > 3h uma vez por semana. Não quebre a sequência. Se um dia falhar, retome no dia seguinte sem culpa.
+    </div>
+  </div>
+
+  <footer>ADS · UNINTER · MÊS 1 DE 30 — BOA JORNADA 🚀</footer>
+
+  </div><!-- end tab-calendario -->
+
+  <!-- TAB: PROGRESSO -->
+  <div id="tab-progresso" class="tab-content">
+
+    <!-- CELEBRATION -->
+    <div class="celebration" id="celebration">
+      <h2>🎉 MÊS 1 CONCLUÍDO!</h2>
+      <p>Você bateu todas as metas. Isso é consistência de verdade.</p>
+    </div>
+
+    <!-- STREAK -->
+    <div class="streak-section">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-info">
+        <div class="streak-num" id="streak-num">0</div>
+        <div class="streak-label">DIAS CONSECUTIVOS</div>
+      </div>
+      <button class="reset-btn" onclick="resetProgress()">Resetar tudo</button>
+    </div>
+
+    <!-- MEGA PROGRESS BAR -->
+    <div class="mega-progress">
+      <div class="mega-title">
+        <span>// Progresso do Mês 1</span>
+        <div class="mega-pct" id="mega-pct">0%</div>
+      </div>
+      <div class="mega-bar-bg">
+        <div class="mega-bar-fill" id="mega-bar"></div>
+      </div>
+      <div class="mega-sub" id="mega-sub">0 de 26 dias de estudo concluídos</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="tracker-header">
+      <div class="stat-card en">
+        <div class="stat-number" id="stat-en">0</div>
+        <div class="stat-label">Dias<br>Inglês</div>
+      </div>
+      <div class="stat-card prog">
+        <div class="stat-number" id="stat-prog">0</div>
+        <div class="stat-label">Dias<br>Python</div>
+      </div>
+      <div class="stat-card total">
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-label">Total<br>Concluídos</div>
+      </div>
+    </div>
+
+    <!-- DAYS GRID -->
+    <div class="days-grid-title">// Marque os dias que você completou</div>
+    <div class="days-grid" id="days-grid"></div>
+
+  </div><!-- end tab-progresso -->
+
+</div><!-- end container -->
+
+<script>
+  // All study days (non-rest days)
+  const studyDays = [
+    { num: 20, name: 'SEG', month: 'ABR', type: 'study' },
+    { num: 21, name: 'TER', month: 'ABR', type: 'holiday' },
+    { num: 22, name: 'QUA', month: 'ABR', type: 'study' },
+    { num: 23, name: 'QUI', month: 'ABR', type: 'study' },
+    { num: 24, name: 'SEX', month: 'ABR', type: 'study' },
+    { num: 25, name: 'SÁB', month: 'ABR', type: 'study' },
+    { num: 26, name: 'DOM', month: 'ABR', type: 'rest' },
+    { num: 27, name: 'SEG', month: 'ABR', type: 'study' },
+    { num: 28, name: 'TER', month: 'ABR', type: 'study' },
+    { num: 29, name: 'QUA', month: 'ABR', type: 'study' },
+    { num: 30, name: 'QUI', month: 'ABR', type: 'study' },
+    { num:  1, name: 'SEX', month: 'MAI', type: 'holiday' },
+    { num:  2, name: 'SÁB', month: 'MAI', type: 'study' },
+    { num:  3, name: 'DOM', month: 'MAI', type: 'rest' },
+    { num:  4, name: 'SEG', month: 'MAI', type: 'study' },
+    { num:  5, name: 'TER', month: 'MAI', type: 'study' },
+    { num:  6, name: 'QUA', month: 'MAI', type: 'study' },
+    { num:  7, name: 'QUI', month: 'MAI', type: 'study' },
+    { num:  8, name: 'SEX', month: 'MAI', type: 'study' },
+    { num:  9, name: 'SÁB', month: 'MAI', type: 'study' },
+    { num: 10, name: 'DOM', month: 'MAI', type: 'rest' },
+    { num: 11, name: 'SEG', month: 'MAI', type: 'study' },
+    { num: 12, name: 'TER', month: 'MAI', type: 'study' },
+    { num: 13, name: 'QUA', month: 'MAI', type: 'study' },
+    { num: 14, name: 'QUI', month: 'MAI', type: 'study' },
+    { num: 15, name: 'SEX', month: 'MAI', type: 'study' },
+    { num: 16, name: 'SÁB', month: 'MAI', type: 'study' },
+    { num: 17, name: 'DOM', month: 'MAI', type: 'rest' },
+    { num: 18, name: 'SEG', month: 'MAI', type: 'study' },
+    { num: 19, name: 'TER', month: 'MAI', type: 'study' },
+  ];
+
+  const TOTAL_STUDY = studyDays.filter(d => d.type !== 'rest').length;
+  const STORAGE_KEY = 'ads-progress-v2';
+
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch { return {}; }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function getKey(d) { return `${d.month}-${d.num}`; }
+
+  function buildGrid() {
+    const grid = document.getElementById('days-grid');
+    grid.innerHTML = '';
+    const progress = loadProgress();
+
+    studyDays.forEach(d => {
+      const chip = document.createElement('div');
+      chip.className = 'day-chip' + (d.type === 'rest' ? ' rest-day' : '');
+      const key = getKey(d);
+      if (progress[key]) chip.classList.add('done');
+
+      chip.innerHTML = `
+        <div class="chip-num">${String(d.num).padStart(2,'0')}</div>
+        <div class="chip-day">${d.name}</div>
+        <div class="chip-month">${d.month}</div>
+      `;
+
+      if (d.type !== 'rest') {
+        chip.addEventListener('click', () => toggleDay(key, chip));
+      }
+
+      grid.appendChild(chip);
+    });
+
+    updateStats();
+  }
+
+  function toggleDay(key, chip) {
+    const progress = loadProgress();
+    if (progress[key]) {
+      delete progress[key];
+      chip.classList.remove('done');
+    } else {
+      progress[key] = true;
+      chip.classList.add('done');
+    }
+    saveProgress(progress);
+    updateStats();
+  }
+
+  function updateStats() {
+    const progress = loadProgress();
+    const done = Object.keys(progress).length;
+    const pct = Math.round((done / TOTAL_STUDY) * 100);
+
+    // Mega bar
+    document.getElementById('mega-bar').style.width = pct + '%';
+    document.getElementById('mega-pct').textContent = pct + '%';
+    document.getElementById('mega-sub').textContent = `${done} de ${TOTAL_STUDY} dias de estudo concluídos`;
+
+    // Stats — approximation based on total done
+    document.getElementById('stat-total').textContent = done;
+    document.getElementById('stat-en').textContent = done; // every study day has inglês
+    document.getElementById('stat-prog').textContent = Math.round(done * 0.65); // ~65% of days have python
+
+    // Streak — count consecutive done days from start
+    let streak = 0;
+    for (const d of studyDays) {
+      if (d.type === 'rest') continue;
+      if (progress[getKey(d)]) streak++;
+      else break;
+    }
+    document.getElementById('streak-num').textContent = streak;
+
+    // Celebration
+    if (done >= TOTAL_STUDY) {
+      document.getElementById('celebration').classList.add('show');
+    } else {
+      document.getElementById('celebration').classList.remove('show');
+    }
+  }
+
+  function resetProgress() {
+    if (confirm('Tem certeza? Todo o progresso será apagado.')) {
+      localStorage.removeItem(STORAGE_KEY);
+      buildGrid();
+    }
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    event.target.classList.add('active');
+    if (tab === 'progresso') buildGrid();
+  }
+
+  // Init
+  buildGrid();
+
+  // Register Service Worker (PWA)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(() => console.log('SW registrado ✓'))
+        .catch(e => console.log('SW erro:', e));
+    });
+  }
+</script>
+
+</body>
+</html>
